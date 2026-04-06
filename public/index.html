@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zelo Chat App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1 class="header">Zelo Chat App</h1>
+    <div class="main-container flex">
+        <div class="sender-container">
+            <div id="get-msg">
+                
+            </div>
+            <div class="input-btn-div flex">
+                <input type="text" id="message" placeholder="Enter your message">
+                <button id="send">Send</button>
+            </div>
+        </div>
+
+        <div class="receiver-container">
+            <div id="r-get-msg">
+                
+            </div>
+            <div class="r-input-btn-div flex">
+                <input type="text" id="r-message" placeholder="Enter your message">
+                <button id="r-send">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io()
+        
+        // Elements
+        const send = document.getElementById("send")
+        const message = document.getElementById("message")
+        const getMsg = document.getElementById("get-msg")
+
+        const rSend = document.getElementById("r-send")
+        const rMessage = document.getElementById("r-message")
+        const rGetMsg = document.getElementById("r-get-msg")
+
+        // --- SENDER LOGIC ---
+        const handleSend = () => {
+            const sendMsg = message.value
+            if (sendMsg.trim() !== "") {
+                socket.emit("message", sendMsg)
+                message.value = "";
+            }
+        }
+
+        send.addEventListener("click", handleSend)
+        
+        // Add Enter Key listener for Sender
+        message.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                handleSend()
+            }
+        })
+
+        // --- RECEIVER LOGIC ---
+        const handleRSend = () => {
+            const rSendMsg = rMessage.value
+            if (rSendMsg.trim() !== "") {
+                socket.emit("r-message", rSendMsg)
+                rMessage.value = "";
+            }
+        }
+
+        rSend.addEventListener("click", handleRSend)
+
+        // Add Enter Key listener for Receiver
+        rMessage.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                handleRSend()
+            }
+        })
+
+        // --- SOCKET LISTENERS ---
+        socket.on("message", (sendMsg) => {
+            const p = document.createElement("p")
+            p.textContent = sendMsg
+            getMsg.append(p)
+            getMsg.scrollTop = getMsg.scrollHeight // Auto-scroll
+        })
+
+        socket.on("r-message", (rSendMsg) => {
+            const p = document.createElement("p")
+            p.textContent = rSendMsg
+            rGetMsg.append(p)
+            rGetMsg.scrollTop = rGetMsg.scrollHeight // Auto-scroll
+        })
+    </script>
+</body>
+</html>
